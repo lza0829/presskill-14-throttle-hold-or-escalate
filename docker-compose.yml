@@ -1,0 +1,14 @@
+name: presskill
+
+services:
+  api:
+    build: ./backend
+    ports: ["12900:12900"]
+    environment:
+      PRESSKILL_DB: /data/presskill.db
+    volumes:
+      - ./data:/data
+  web:
+    build: ./frontend
+    ports: ["7900:80"]
+    depends_on: [api]
