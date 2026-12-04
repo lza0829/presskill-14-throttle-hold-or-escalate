@@ -85,7 +85,27 @@ def init_schema(conn: sqlite3.Connection) -> None:
           node_id INTEGER PRIMARY KEY,
           mode TEXT NOT NULL,
           cap_mb INTEGER NOT NULL,
-          at TEXT NOT NULL
+          at TEXT NOT NULL,
+          listen TEXT NOT NULL DEFAULT '人工关',
+          seconds_total INTEGER NOT NULL DEFAULT 0,
+          deadline_at TEXT,
+          countdown TEXT NOT NULL DEFAULT '未启',
+          start_cap INTEGER NOT NULL DEFAULT 0,
+          round_no INTEGER NOT NULL DEFAULT 0,
+          round_seconds INTEGER NOT NULL DEFAULT 0,
+          only_flag INTEGER NOT NULL DEFAULT 0,
+          zero_before_cap INTEGER,
+          zero_after_cap INTEGER,
+          zero_throttle_only TEXT,
+          zero_remaining_text TEXT,
+          zero_at TEXT,
+          zero_kill_result TEXT,
+          zero_kill_at TEXT,
+          zero_kill_id INTEGER,
+          manual_close_at TEXT,
+          manual_kill_result TEXT,
+          manual_kill_at TEXT,
+          manual_kill_id INTEGER
         );
         CREATE TABLE IF NOT EXISTS kill_log (
           id INTEGER PRIMARY KEY,
@@ -128,3 +148,55 @@ def init_schema(conn: sqlite3.Connection) -> None:
         );
         """
     )
+    migrate_schema(conn)
+
+
+THROTTLE_COLUMNS = {
+    "listen": "TEXT NOT NULL DEFAULT '人工关'",
+    "seconds_total": "INTEGER NOT NULL DEFAULT 0",
+    "deadline_at": "TEXT",
+    "countdown": "TEXT NOT NULL DEFAULT '未启'",
+    "start_cap": "INTEGER NOT NULL DEFAULT 0",
+    "zero_before_cap": "INTEGER",
+    "zero_after_cap": "INTEGER",
+    "zero_throttle_only": "TEXT",
+    "zero_remaining_text": "TEXT",
+    "zero_at": "TEXT",
+    "zero_kill_result": "TEXT",
+    "zero_kill_at": "TEXT",
+    "zero_kill_id": "INTEGER",
+    "round_no": "INTEGER NOT NULL DEFAULT 0",
+    "round_seconds": "INTEGER NOT NULL DEFAULT 0",
+    "only_flag": "INTEGER NOT NULL DEFAULT 0",
+    "manual_close_at": "TEXT",
+    "manual_kill_result": "TEXT",
+    "manual_kill_at": "TEXT",
+    "manual_kill_id": "INTEGER",
+}
+
+
+def migrate_schema(conn: sqlite3.Connection) -> None:
+    existing = {
+        r["name"]
+        for r in conn.execute("PRAGMA table_info(throttle)").fetchall()
+    }
+    for name, decl in THROTTLE_COLUMNS.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE throttle ADD COLUMN {name} {decl}")
+    # 老库回填：帽开启则仅限流必为是，帽关闭则仅限流必为否，避免帽/听法矛盾
+    conn.execute("UPDATE throttle SET only_flag=1 WHERE mode='开启' AND only_flag=0")
+    conn.execute("UPDATE throttle SET only_flag=0 WHERE mode='关闭' AND only_flag<>0")
+    conn.execute(
+        "UPDATE throttle SET round_no=0 WHERE round_no IS NULL"
+    )
+    # 压规仅限流对齐活动节点限流行
+    row = conn.execute("SELECT id FROM nodes WHERE active='是' ORDER BY id LIMIT 1").fetchone()
+    if row:
+        th = conn.execute(
+            "SELECT only_flag FROM throttle WHERE node_id=?", (int(row["id"]),)
+        ).fetchone()
+        if th is not None:
+            conn.execute(
+                "UPDATE rules SET throttle_only=? WHERE id=1",
+                ("是" if int(th["only_flag"] or 0) else "否",),
+            )

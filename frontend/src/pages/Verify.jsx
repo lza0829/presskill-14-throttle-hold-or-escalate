@@ -21,6 +21,7 @@ export default function Verify() {
         ))}
       </div>
       <div className="muted" style={{ marginTop: 12 }}>实测压感分 {data?.压感?.score ?? "-"} · 占用 {data?.压感?.used_mb ?? "-"}/{data?.压感?.total_mb ?? "-"}</div>
+      <p className="lead" style={{ marginTop: 12 }}>限流态投影含帽、听法、剩余秒与仅限流标志；压规仅限流旁读夹在中间，须与限流本行对齐。</p>
       <div className="row"><button onClick={load}>刷新投影</button></div>
     </div>
   );

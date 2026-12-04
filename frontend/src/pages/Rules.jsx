@@ -22,12 +22,13 @@ export default function Rules() {
   return (
     <div>
       <h1>压规</h1>
-      <p className="lead">触发分、排序键、是否允许处决、冻结。</p>
+      <p className="lead">触发分、排序键、是否允许处决、冻结。仅限流是节点限流旁读，不可用改键冒充秒到0。</p>
       {err && <div className="err">{err}</div>}
       <div className="grid">
         <div className="card"><h2>触发分</h2><div className="metric">{r.trigger_score ?? "-"}</div></div>
         <div className="card"><h2>排序键</h2><div className="metric" style={{ fontSize: 20 }}>{r.sort_key || "-"}</div></div>
         <div className="card"><h2>允许处决</h2><div className="metric">{r.allow_kill || "-"}</div></div>
+        <div className="card"><h2>仅限流旁读</h2><div className="metric">{r.throttle_only || "-"}</div><div className="muted">随限流页听法自动对齐</div></div>
         <div className="card"><h2>冻结</h2><div className="metric">{r.frozen || "-"}</div></div>
       </div>
       <div className="row">
@@ -39,7 +40,7 @@ export default function Rules() {
         </select>
         <button className="primary" onClick={() => patch({ trigger_score: Number(trigger), sort_key: sortKey })}>写入</button>
         <button onClick={() => patch({ frozen: r.frozen === "是" ? "否" : "是" })}>{r.frozen === "是" ? "解冻" : "冻结"}</button>
-        <button onClick={() => patch({ allow_kill: r.allow_kill === "是" ? "否" : "是", throttle_only: r.allow_kill === "是" ? "是" : "否" })}>切换仅限流</button>
+        <button onClick={() => patch({ allow_kill: r.allow_kill === "是" ? "否" : "是" })}>切换允许处决</button>
         <button onClick={load}>刷新</button>
       </div>
       <div className="card" style={{ marginTop: 12 }}>

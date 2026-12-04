@@ -32,11 +32,13 @@ def seed_if_empty() -> None:
             "VALUES (1, 85.0, 'oom_score', '是', '否', '否')"
         )
         conn.execute(
-            "INSERT INTO throttle(node_id, mode, cap_mb, at) VALUES (1, '关闭', 0, ?)",
+            "INSERT INTO throttle(node_id, mode, cap_mb, at, listen) "
+            "VALUES (1, '关闭', 0, ?, '人工关')",
             (ts,),
         )
         conn.execute(
-            "INSERT INTO throttle(node_id, mode, cap_mb, at) VALUES (2, '关闭', 0, ?)",
+            "INSERT INTO throttle(node_id, mode, cap_mb, at, listen) "
+            "VALUES (2, '关闭', 0, ?, '人工关')",
             (ts,),
         )
         conn.execute("INSERT INTO groups(id, node_id, name, soft_mb, hard_mb) VALUES (1, 1, '前台组', 2048, 4096)")

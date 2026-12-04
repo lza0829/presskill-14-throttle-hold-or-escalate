@@ -22,7 +22,7 @@ export default function Watermark() {
   return (
     <div>
       <h1>水位</h1>
-      <p className="lead">低/高/危水位线。改线时在途半压听谁由题面定。</p>
+      <p className="lead">低/高/危水位线。危水位数字只作旁证，不进限流听法格、不得用改线允处决。</p>
       {err && <div className="err">{err}</div>}
       <div className="grid">
         <div className="card"><h2>低</h2><div className="metric">{data?.水位?.low_pct ?? "-"}</div></div>
